@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memescan"
+version = "0.1.0"
+description = "Read-only multi-chain meme-token scanner using the DexScreener public API"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "jbda110110110" }]
+keywords = ["dexscreener", "meme", "scanner", "cli", "solana", "base", "bsc"]
+dependencies = []
+
+[project.scripts]
+memescan = "memescan.cli:main"
+
+[tool.setuptools]
+packages = ["memescan"]
