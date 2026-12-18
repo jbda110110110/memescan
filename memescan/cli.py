@@ -131,6 +131,20 @@ def cmd_token(args: argparse.Namespace) -> int:
     return 0
 
 
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
+
+
+def _non_negative_float(value: str) -> float:
+    number = float(value)
+    if number < 0:
+        raise argparse.ArgumentTypeError("must not be negative")
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="memescan",
@@ -144,19 +158,19 @@ def build_parser() -> argparse.ArgumentParser:
         "scan", help="List candidate pairs from the latest profiles/boosts feeds"
     )
     scan.add_argument("--chain", help="Only this chain, e.g. solana, base, bsc, ethereum")
-    scan.add_argument("--min-liquidity", type=float, metavar="USD",
+    scan.add_argument("--min-liquidity", type=_non_negative_float, metavar="USD",
                       help="Minimum pair liquidity in USD")
-    scan.add_argument("--min-volume", type=float, metavar="USD",
+    scan.add_argument("--min-volume", type=_non_negative_float, metavar="USD",
                       help="Minimum 24h volume in USD")
-    scan.add_argument("--max-age-hours", type=float, metavar="HOURS",
+    scan.add_argument("--max-age-hours", type=_non_negative_float, metavar="HOURS",
                       help="Only pairs created within this many hours")
-    scan.add_argument("--limit", type=int, default=20, help="Max rows (default 20)")
+    scan.add_argument("--limit", type=_positive_int, default=20, help="Max rows (default 20)")
     scan.add_argument("--json", action="store_true", help="Output JSON instead of a table")
     scan.set_defaults(func=cmd_scan)
 
     token = sub.add_parser("token", help="Look up pairs for one token address")
     token.add_argument("address", help="Token contract/mint address")
-    token.add_argument("--limit", type=int, default=10, help="Max rows (default 10)")
+    token.add_argument("--limit", type=_positive_int, default=10, help="Max rows (default 10)")
     token.add_argument("--json", action="store_true", help="Output JSON instead of a table")
     token.set_defaults(func=cmd_token)
     return parser
