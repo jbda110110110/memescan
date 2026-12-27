@@ -16,6 +16,15 @@ class ParserValidationTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             build_parser().parse_args(["scan", "--min-liquidity", "-5"])
 
+    def test_sort_choices_parse_and_default_to_volume(self):
+        self.assertEqual(build_parser().parse_args(["scan"]).sort, "volume")
+        args = build_parser().parse_args(["scan", "--sort", "liquidity"])
+        self.assertEqual(args.sort, "liquidity")
+
+    def test_invalid_sort_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            build_parser().parse_args(["scan", "--sort", "price"])
+
     def test_valid_values_still_parse(self):
         args = build_parser().parse_args(
             ["scan", "--limit", "5", "--min-volume", "0"]

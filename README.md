@@ -43,6 +43,9 @@ memescan scan --chain solana --min-liquidity 5000 --min-volume 1000
 # Only pairs created in the last 48 hours, on Base
 memescan scan --chain base --max-age-hours 48 --limit 10
 
+# Sort by liquidity instead of 24h volume (or --sort age, youngest first)
+memescan scan --sort liquidity
+
 # Machine-readable output for scripts
 memescan scan --chain solana --json
 ```
@@ -73,6 +76,7 @@ Lists that token's pairs across DEXes, sorted by 24h volume.
 | `--min-liquidity`  | Minimum pair liquidity in USD                       |
 | `--min-volume`     | Minimum 24h trading volume in USD                   |
 | `--max-age-hours`  | Only pairs created within this many hours           |
+| `--sort`           | `volume` (default), `liquidity`, or `age` (youngest first); missing values sort last |
 | `--limit`          | Maximum rows to print                               |
 | `--json`           | JSON output instead of a table                      |
 

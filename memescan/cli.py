@@ -2,7 +2,7 @@
 
     memescan scan [--chain solana] [--min-liquidity 5000]
                   [--min-volume 1000] [--max-age-hours 48]
-                  [--limit 20] [--json]
+                  [--sort volume|liquidity|age] [--limit 20] [--json]
     memescan token <address> [--limit 10] [--json]
 
 Read-only: no trading, no wallet, no API keys.
@@ -118,7 +118,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
             max_age_hours=args.max_age_hours,
         )
     ]
-    pairs = sort_pairs(pairs)[: args.limit]
+    pairs = sort_pairs(pairs, sort_by=args.sort)[: args.limit]
     _emit(_with_flags(pairs), args.json)
     return 0
 
@@ -164,6 +164,10 @@ def build_parser() -> argparse.ArgumentParser:
                       help="Minimum 24h volume in USD")
     scan.add_argument("--max-age-hours", type=_non_negative_float, metavar="HOURS",
                       help="Only pairs created within this many hours")
+    scan.add_argument("--sort", choices=("volume", "liquidity", "age"),
+                      default="volume",
+                      help="Sort by 24h volume (default), liquidity, or age "
+                           "(youngest first); unknown values sort last")
     scan.add_argument("--limit", type=_positive_int, default=20, help="Max rows (default 20)")
     scan.add_argument("--json", action="store_true", help="Output JSON instead of a table")
     scan.set_defaults(func=cmd_scan)

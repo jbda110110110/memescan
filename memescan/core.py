@@ -160,12 +160,22 @@ def best_pair_per_token(pairs: Iterable[dict]) -> list:
     return [pair for _, pair in best.values()] + unkeyed
 
 
-def sort_pairs(pairs: list) -> list:
-    """Sort by 24h volume descending; unknown volume sinks to the bottom."""
-    return sorted(
-        pairs,
-        key=lambda p: p.get("volume_24h_usd")
-        if p.get("volume_24h_usd") is not None
-        else -1.0,
-        reverse=True,
-    )
+SORT_FIELDS = {
+    "volume": "volume_24h_usd",
+    "liquidity": "liquidity_usd",
+    "age": "age_hours",
+}
+
+
+def sort_pairs(pairs: list, sort_by: str = "volume") -> list:
+    """Sort pairs by ``volume`` or ``liquidity`` (descending) or by ``age``
+    (youngest first). Pairs missing the sort field sink to the bottom."""
+    if sort_by not in SORT_FIELDS:
+        raise ValueError(
+            f"unknown sort {sort_by!r}; expected one of {sorted(SORT_FIELDS)}"
+        )
+    field = SORT_FIELDS[sort_by]
+    known = [p for p in pairs if p.get(field) is not None]
+    unknown = [p for p in pairs if p.get(field) is None]
+    known.sort(key=lambda p: p[field], reverse=(sort_by != "age"))
+    return known + unknown

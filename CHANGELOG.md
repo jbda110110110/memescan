@@ -3,6 +3,14 @@
 All notable changes to memescan are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `memescan scan --sort {volume,liquidity,age}` — sort by 24h volume
+  (default, unchanged), liquidity descending, or age youngest-first.
+  Pairs missing the sort field sort last. Closes #1.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

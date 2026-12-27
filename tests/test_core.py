@@ -114,6 +114,20 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(ordered[0], "HCAT")       # 1.2M volume
         self.assertEqual(ordered[-1], "MYS")       # unknown volume sinks
 
+    def test_sort_by_liquidity_desc_unknown_last(self):
+        ordered = sort_pairs(load_pairs(), sort_by="liquidity")
+        liquidities = [p["liquidity_usd"] for p in ordered]
+        self.assertEqual(liquidities, [250000.0, 50000.0, 20000.0, 800.0, None])
+
+    def test_sort_by_age_youngest_first_unknown_last(self):
+        ordered = [p["base_symbol"] for p in sort_pairs(load_pairs(), sort_by="age")]
+        self.assertEqual(ordered[:2], ["RFROG", "BDOG"])  # 0.2h, then 10h
+        self.assertEqual(ordered[-1], "MYS")              # unknown age sinks
+
+    def test_sort_rejects_unknown_field(self):
+        with self.assertRaises(ValueError):
+            sort_pairs(load_pairs(), sort_by="price")
+
 
 if __name__ == "__main__":
     unittest.main()
