@@ -2,8 +2,8 @@
 
     memescan scan [--chain solana] [--min-liquidity 5000]
                   [--min-volume 1000] [--max-age-hours 48]
-                  [--sort volume|liquidity|age] [--limit 20] [--json]
-    memescan token <address> [--limit 10] [--json]
+                  [--sort volume|liquidity|age] [--limit 20] [--format table|json|csv | --json]
+    memescan token <address> [--limit 10] [--format table|json|csv | --json]
 
 Read-only: no trading, no wallet, no API keys.
 """
@@ -11,6 +11,7 @@ Read-only: no trading, no wallet, no API keys.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from typing import Optional
@@ -86,8 +87,33 @@ def _with_flags(pairs: list) -> list:
     return pairs
 
 
-def _emit(pairs: list, as_json: bool) -> None:
-    if as_json:
+def _csv_cell(value):
+    if isinstance(value, list):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
+def csv_row(pair):
+    return {key: _csv_cell(value) for key, value in pair.items()}
+
+
+def _output_options(parser):
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--format", choices=("table", "json", "csv"), default="table")
+    group.add_argument("--json", dest="format", action="store_const", const="json",
+                       help="Alias for --format json")
+
+
+def _emit(pairs: list, output: str) -> None:
+    if output == "csv":
+        fields = list(normalize_pair({})) + ["flags"]
+        writer = csv.DictWriter(sys.stdout, fieldnames=fields, lineterminator="\n", quoting=csv.QUOTE_ALL)
+        writer.writeheader()
+        writer.writerows(csv_row(pair) for pair in pairs)
+        return
+    if output == "json":
         print(json.dumps(pairs, indent=2))
         return
     if not pairs:
@@ -119,7 +145,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
         )
     ]
     pairs = sort_pairs(pairs, sort_by=args.sort)[: args.limit]
-    _emit(_with_flags(pairs), args.json)
+    _emit(_with_flags(pairs), args.format)
     return 0
 
 
@@ -127,7 +153,7 @@ def cmd_token(args: argparse.Namespace) -> int:
     raw_pairs = pairs_for_tokens([args.address])
     pairs = [normalize_pair(raw) for raw in raw_pairs]
     pairs = sort_pairs(pairs)[: args.limit]
-    _emit(_with_flags(pairs), args.json)
+    _emit(_with_flags(pairs), args.format)
     return 0
 
 
@@ -169,13 +195,13 @@ def build_parser() -> argparse.ArgumentParser:
                       help="Sort by 24h volume (default), liquidity, or age "
                            "(youngest first); unknown values sort last")
     scan.add_argument("--limit", type=_positive_int, default=20, help="Max rows (default 20)")
-    scan.add_argument("--json", action="store_true", help="Output JSON instead of a table")
+    _output_options(scan)
     scan.set_defaults(func=cmd_scan)
 
     token = sub.add_parser("token", help="Look up pairs for one token address")
     token.add_argument("address", help="Token contract/mint address")
     token.add_argument("--limit", type=_positive_int, default=10, help="Max rows (default 10)")
-    token.add_argument("--json", action="store_true", help="Output JSON instead of a table")
+    _output_options(token)
     token.set_defaults(func=cmd_token)
     return parser
 
