@@ -48,6 +48,7 @@ memescan scan --sort liquidity
 
 # Machine-readable output for scripts
 memescan scan --chain solana --json
+memescan scan --chain solana --format csv > pairs.csv
 ```
 
 Example output:
@@ -64,6 +65,7 @@ TINY           solana    raydium        $0.00000120      $640.00      $1.9K     
 ```bash
 memescan token DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
 memescan token 0x... --json
+memescan token 0x... --format csv > pairs.csv
 ```
 
 Lists that token's pairs across DEXes, sorted by 24h volume.
@@ -78,11 +80,21 @@ Lists that token's pairs across DEXes, sorted by 24h volume.
 | `--max-age-hours`  | Only pairs created within this many hours           |
 | `--sort`           | `volume` (default), `liquidity`, or `age` (youngest first); missing values sort last |
 | `--limit`          | Maximum rows to print                               |
-| `--json`           | JSON output instead of a table                      |
+| `--format`         | `table` (default), `json`, or `csv` for scan and token |
+| `--json`           | Alias for `--format json` |
 
 A pair that is missing the field a filter needs does **not** pass that
 filter: unknown liquidity is not treated as enough liquidity. Missing
-values are shown as `n/a`, never guessed.
+values appear as `n/a` in the table, null in JSON and empty cells in CSV.
+
+CSV includes a header even when there are no matches. Column order follows
+JSON, with flags encoded as a JSON array in one cell. Text starting with
+`=`, `+`, `-` or `@` after leading whitespace receives an apostrophe prefix
+to reduce unintended formula evaluation. Numeric values are unchanged.
+Use JSON for original strings. CSV adds no byte order mark. For UTF-8 output, set
+`PYTHONIOENCODING=utf-8` before running the command. Import the file as UTF-8
+and set text columns to Text in your spreadsheet. Disable formula evaluation
+when importing external data. Quoting alone does not prevent evaluation.
 
 ## Risk flags
 

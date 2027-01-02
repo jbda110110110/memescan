@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- CSV output for `scan` and `token` with `--format csv` (#2).
+
 - `memescan scan --sort {volume,liquidity,age}` — sort by 24h volume
   (default, unchanged), liquidity descending, or age youngest-first.
   Pairs missing the sort field sort last. Closes #1.
